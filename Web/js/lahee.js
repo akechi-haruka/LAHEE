@@ -1650,7 +1650,11 @@ function lahee_check_and_fix_resource_url(url) {
     if (!url) {
         return url;
     }
-    return url.replace("localhost", window.location.host + (window.location.port ? ":" + window.location.port : ""));
+    var target = window.location.host;
+    return url
+        .replace("localhost", target)
+        .replace("media.retroachievements.org", target)
+        .replace("retroachievements.org", target);
 }
 
 function lahee_show_notes_popup() {
