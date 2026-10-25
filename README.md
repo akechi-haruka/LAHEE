@@ -6,8 +6,6 @@
 
 Licensed under the SSPL.
 
-No support.
-
 ---
 
 ## What???
