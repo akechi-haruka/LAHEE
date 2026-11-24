@@ -113,7 +113,7 @@ then to add achievements you can choose one or more of the following options:
 
 ### add via Browser
 
-This requires a userscript manager addon such as Greasemonkey.
+This requires a userscript manager addon such as [Greasemonkey](https://addons.mozilla.org/en-US/firefox/addon/greasemonkey/) (Firefox) or [Tampermonkey](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) (Chromium derivates).
 
 Install this userscript: https://raw.githubusercontent.com/akechi-haruka/LAHEE/refs/heads/master/Web/lahee.user.js
 
@@ -141,8 +141,8 @@ Achievement definitions must be placed in `<root>\<Data>\<gameid>-<optional_labe
 - For user sets, simply copy the `####-User.txt` file from `RAIntegration\Data`.
     - Latest supported RAIntegration version: 1.4.0.
 - For combined sets (v3), simply copy the `####.set.json` from your source.
-- Achievement images must be placed in `<root>\lahee\Badge\<badgeid>.png`
-- Game hash definitions must be placed in `<root>\<Data>\<gameid>-<optional_label>.hash.txt`
+- Achievement images must be placed in `<root>\Badge\<badgeid>.png`
+- Game hash definitions must be placed in `<root>\Data\<gameid>-<optional_label>.hash.txt`
     - Every line should depict one valid hash for this game+achievement set combo
     - All `.hash.txt` files of the same ID are merged.
 
