@@ -1650,7 +1650,7 @@ function lahee_check_and_fix_resource_url(url) {
     if (!url) {
         return url;
     }
-    var target = window.location.host;
+    var target = !url.includes(":") ? window.location.host : window.location.hostname;
     return url
         .replace("localhost", target)
         .replace("media.retroachievements.org", target)
