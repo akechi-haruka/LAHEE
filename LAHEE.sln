@@ -26,6 +26,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Readme", "Readme", "{EA6DB4
 		Readme\lahee.png = Readme\lahee.png
 		Readme\screenshot4.png = Readme\screenshot4.png
 		Readme\screenshot_userscript.png = Readme\screenshot_userscript.png
+		Readme\screenshot5.png = Readme\screenshot5.png
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Haruka.Common", "Haruka.Common\Haruka.Common.csproj", "{E504F874-5BAC-457D-A68F-648D2E5AFC70}"
