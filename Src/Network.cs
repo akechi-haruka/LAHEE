@@ -1,6 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Text;
 using HttpMultipartParser;
 using LAHEE.Data;
 using LAHEE.Util;
@@ -39,6 +40,7 @@ static class Network {
 
         server.Routes.PreAuthentication.Static.Add(HttpMethod.GET, BASE_DIR, Routes.RedirectWeb, Routes.DefaultErrorRoute);
         server.Routes.PreAuthentication.Static.Add(HttpMethod.OPTIONS, BASE_DIR + "dorequest.php", Routes.DisableCors, Routes.DefaultErrorRoute);
+        server.Routes.PreAuthentication.Static.Add(HttpMethod.GET, BASE_DIR + "dorequest.php", Routes.RARequestRoute, Routes.DefaultErrorRoute);
         server.Routes.PreAuthentication.Static.Add(HttpMethod.POST, BASE_DIR + "dorequest.php", Routes.RARequestRoute, Routes.DefaultErrorRoute);
         server.Routes.PreAuthentication.Static.Add(HttpMethod.POST, BASE_DIR + "doupload.php", Routes.RAUploadRoute, Routes.DefaultErrorRoute);
 
@@ -58,6 +60,7 @@ static class Network {
         AddRARoute("laheeflagimportant", Routes.LaheeFlagImportant);
         AddRARoute("laheetriggerfetch", Routes.LaheeTriggerFetch);
         AddRARoute("laheeachievementcode", Routes.LaheeGetAchievementCode);
+        AddRARoute("laheeachievementcodedump", Routes.LaheeGetAchievementCodeDump);
         AddRARoute("login", Routes.RALogin);
         AddRARoute("login2", Routes.RALogin);
         AddRARoute("gameid", Routes.RAGameId);
@@ -1118,5 +1121,71 @@ static class Routes {
         await ctx.Response.SendJson(new RAErrorResponse(error) {
             Success = error == null
         });
+    }
+
+    internal static async Task LaheeGetAchievementCodeDump(HttpContextBase ctx) {
+        uint gameId = UInt32.Parse(ctx.Request.GetParameter("gameid"));
+
+        GameData game = StaticDataManager.FindGameDataById(gameId);
+        if (game == null) {
+            await ctx.Response.SendJson(new RAErrorResponse("Game ID is not registered!"));
+            return;
+        }
+
+        try {
+            RAOfficialServer.TryAutoFetchCodeNotes(game);
+        } catch (ProtocolException e) {
+            Log.RCheevos.LogError(e.Message);
+            await ctx.Response.SendJson(new RAErrorResponse(e.Message));
+        } catch (Exception e) {
+            Log.RCheevos.LogError(e, "Exception while downloading code notes for {g}", game);
+            await ctx.Response.SendJson(new RAErrorResponse("Downloading code notes from official RA server failed"));
+            return;
+        }
+
+        StringBuilder sb = new StringBuilder();
+
+        sb.AppendLine("LAHEE Achievement Code Dump");
+        sb.AppendLine(game.ToString());
+        sb.AppendLine();
+
+        foreach (SetData set in game.AchievementSets) {
+            sb.AppendLine(set.ToString());
+            sb.AppendLine();
+
+            foreach (AchievementData ach in set.Achievements) {
+                sb.AppendLine(ach.ToString());
+                sb.AppendLine();
+
+                Trigger trigger;
+                try {
+                    trigger = Trigger.Deserialize(ach.MemAddr);
+                    if (trigger == null) {
+                        throw new NullReferenceException("Trigger deserialization failed");
+                    }
+                } catch (Exception e) {
+                    Log.RCheevos.LogError(e.Message);
+                    sb.AppendLine("Error");
+                    continue;
+                }
+
+                RequirementGroup[] groups = trigger.Groups.ToArray();
+                for (int i = 0; i < groups.Length; i++) {
+                    sb.AppendLine(i == 0 ? "- Core - " : " - Alt " + i + " -");
+
+                    foreach (Requirement req in groups[i].Requirements) {
+                        sb.AppendLine($"{req.Type} / {req.Left.Type} {req.Left.Size} = {req.Left.Value} (0x{req.Left.Value.ToString("X")}, {(game.GetCodeNote(req.Left.Value) ?? "No notes").Split("\r\n")[0]}) {req.Operator.ToOperatorString()} {req.Right.Type} {req.Right.Size} = {req.Right.Value} (0x{req.Right.Value.ToString("X")}, {(game.GetCodeNote(req.Right.Value) ?? "No notes").Split("\r\n")[0]})");
+                    }
+
+                    sb.AppendLine();
+                }
+
+                sb.AppendLine();
+            }
+
+            sb.AppendLine();
+        }
+
+        await ctx.Response.Send(sb.ToString());
     }
 }

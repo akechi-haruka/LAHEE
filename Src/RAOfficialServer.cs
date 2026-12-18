@@ -4,6 +4,7 @@ using LAHEE.Util;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using HttpMethod = System.Net.Http.HttpMethod;
 
 namespace LAHEE;
 
@@ -409,6 +410,23 @@ public static class RAOfficialServer {
 
         if (updatedAchievements > 0) {
             Program.AddNotification("Game \"" + game + "\" has " + updatedAchievements + " " + label + " achievement(s) that were updated on the official server!");
+        }
+    }
+
+    public static void TryAutoFetchCodeNotes(GameData game) {
+        if (Program.Config.GetBool("LAHEE", "RAFetch", "AutoUpdateCodeNotes")) {
+            if (game.CodeNotes == null || game.CodeNotes.Count == 0) {
+                if (CanFetch) {
+                    List<CodeNote> codeNotes = FetchCodeNotes(game);
+                    if (codeNotes == null) {
+                        throw new ProtocolException("Internal error while downloading code notes");
+                    }
+                } else {
+                    Log.RCheevos.LogWarning("Not downloading code notes, RAFetch is not configured correctly");
+                }
+            }
+        } else {
+            Log.RCheevos.LogInformation("Auto-updating code notes is disabled");
         }
     }
 }

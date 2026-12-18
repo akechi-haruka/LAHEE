@@ -6,7 +6,7 @@ namespace LAHEE.Util;
 
 static class Extensions {
     public static string GetParameter(this HttpRequestBase req, string str) {
-        return HttpUtility.ParseQueryString(req.DataAsString)[str];
+        return req.QuerystringExists(str) ? req.RetrieveQueryValue(str) : HttpUtility.ParseQueryString(req.DataAsString)[str];
     }
 
     public static async Task SendJson(this HttpResponseBase resp, object obj) {

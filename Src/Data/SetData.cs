@@ -30,4 +30,8 @@ public class SetData {
     public List<AchievementData> Achievements;
     public List<LeaderboardData> Leaderboards;
     [JsonIgnore] public string FileSource;
+
+    public override string ToString() {
+        return Title + " (" + AchievementSetId + ")";
+    }
 }

@@ -2,7 +2,7 @@
 
 [RetroAchievements](https://retroachievements.org) Service Emulator ("private server")
 
-2024-2026 Haruka
+2024-2027 Haruka
 
 Licensed under the SSPL.
 

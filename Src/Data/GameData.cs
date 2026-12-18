@@ -110,4 +110,8 @@ public class GameData {
     public SetData GetCoreAchievementSet() {
         return AchievementSets.Find(set => set.Type == SetType.core);
     }
+
+    public string GetCodeNote(uint value) {
+        return CodeNotes?.Where(cn => cn.Address == "0x" + value.ToString("x2")).Select(cn => cn.Note).FirstOrDefault((string)null);
+    }
 }

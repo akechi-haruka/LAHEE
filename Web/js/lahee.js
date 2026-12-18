@@ -1787,3 +1787,12 @@ function lahee_danger_delete_all() {
         });
     }
 }
+
+function lahee_danger_export_all() {
+    var game = lahee_current_game;
+    if (!game) {
+        return;
+    }
+
+    window.open(LAHEE_URL + "?r=laheeachievementcodedump&gameid=" + game.ID, "_blank");
+}
