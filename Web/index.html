@@ -553,9 +553,14 @@
                         <input id="ach_code_edit_name" class="w-50"/>
                         <input type="number" id="ach_code_edit_points" class="w-25"/>
                         <textarea id="ach_code_edit_desc" class="w-100"></textarea>
-                        <button type="button" class="btn btn-primary" data-dismiss="modal"
+                        <hr/>
+                        <button type="button" class="btn btn-primary"
                                 onclick="lahee_edit_update_info();">
                             Save Title/Description
+                        </button>
+                        <button type="button" class="btn btn-secondary"
+                                onclick="lahee_show_code_note_list();">
+                            Open Code Note List
                         </button>
                         <hr/>
                         <table class="table table-striped">
@@ -594,6 +599,26 @@
                     <h5 class="modal-title" id="extendedCodeNoteTitle"></h5>
                 </div>
                 <div class="modal-body" id="extendedCodeNoteModalText">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal"
+                            onclick="lahee_popup_2.hide();">Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade bg-dark bg-opacity-50" id="codeNoteListModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="codeNoteListTitle"></h5>
+                </div>
+                <div class="modal-body" id="codeNoteListContent">
+                    <table id="code_note_list_table" class="table">
+
+                    </table>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal"

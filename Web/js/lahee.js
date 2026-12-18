@@ -16,6 +16,7 @@ var lahee_popup;
 var lahee_popup_2;
 /** @type {Array.<Tooltip>} */
 var tooltipList;
+var lahee_edit_code_note_list = [];
 
 function lahee_set_loading(n) {
     document.getElementById("loading_progress").value = n;
@@ -1847,6 +1848,7 @@ function lahee_jump_to_game(gid) {
  * @param groups {any}
  */
 function lahee_update_edit_code_popup(game, ug, a, ua, code_notes, groups) {
+    lahee_edit_code_note_list = code_notes;
     var html = "";
 
     for (var g = 0; g < groups.length; g++) {
@@ -1998,4 +2000,21 @@ function lahee_edit_update_info() {
         console.error(e);
         alert("Error occurred while updating achievement: " + e);
     });
+}
+
+function lahee_show_code_note_list() {
+
+    var html = "";
+
+    for (var cn of lahee_edit_code_note_list) {
+        html += `<tr>
+            <td>${cn.Address}</td>
+            <td>${cn.Note.replaceAll("\n", "<br />")}</td>
+        </tr>`;
+    }
+
+    document.getElementById("codeNoteListTitle").innerHTML = "Code Note List";
+    document.getElementById("code_note_list_table").innerHTML = html;
+    lahee_popup_2 = new bootstrap.Modal(document.getElementById('codeNoteListModal'), {});
+    lahee_popup_2.show();
 }

@@ -131,6 +131,10 @@ directly in LAHEE via the Upload/Promote/Demote buttons.
 
 Make sure you have [patched RA_Integration.dll](#ra_integrationdll).
 
+### edit via Browser
+
+From LAHEE 2.6 and above, you can edit achievements directly on the Web Viewer (http://localhost:8000/Web/), by selecting an achievement, clicking "View Code" and then "Edit".
+
 ### add achievements (externally / manually / custom)
 
 Achievement definitions must be placed in `<root>\<Data>\<gameid>-<optional_label>.<extension>`
