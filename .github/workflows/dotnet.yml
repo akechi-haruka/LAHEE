@@ -28,6 +28,7 @@ jobs:
         xcopy Web\ publish\Web\ /E
         del publish\Haruka.Common.Settings.debug.json
     - name: Upload
+      if: ${{env.SKIP_UPLOADS == 'false'}}
       uses: actions/upload-artifact@v7
       with:
         name: LAHEE

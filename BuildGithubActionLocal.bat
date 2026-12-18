@@ -1,0 +1,1 @@
+act push -P windows-latest=-self-hosted --env SKIP_UPLOADS=true

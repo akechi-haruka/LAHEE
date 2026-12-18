@@ -10,6 +10,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		LICENSE.txt = LICENSE.txt
 		README.md = README.md
 		.github\workflows\dotnet.yml = .github\workflows\dotnet.yml
+		BuildGithubActionLocal.bat = BuildGithubActionLocal.bat
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Third Party", "Third Party", "{9C116AEF-3E99-418D-95DC-8B936BC423E7}"
