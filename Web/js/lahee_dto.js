@@ -539,7 +539,7 @@ class LaheeInfoResponse {
 
     constructor(data) {
         this.version = data.version;
-        this.users = data.users.map(u => new LaheeUserData(u));
+        this.users = data.users.filter(u => u.GameData).map(u => new LaheeUserData(u));
         this.games = data.games.map(g => new LaheeGameData(g));
         this.comments = data.comments.map(c => new LaheeUserComment(c));
         this.notifications = data.notifications;

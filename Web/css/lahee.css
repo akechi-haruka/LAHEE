@@ -166,3 +166,23 @@ table {
         position: relative;
     }
 }
+
+#stats_grid img {
+    border: 2px solid transparent;
+    cursor: pointer;
+}
+
+.game_status_0 {
+    filter: grayscale(100%);
+}
+
+.game_status_1 {
+}
+
+.game_status_2 {
+    border-color: silver !important;
+}
+
+.game_status_3 {
+    border-color: gold !important;
+}

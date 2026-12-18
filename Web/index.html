@@ -341,9 +341,22 @@
                 </div>
 
                 <h3>Game Summary</h3>
-                <div class="row mb-5">
-                    <table class="table">
-                        <thead>
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="home-tab" data-bs-toggle="tab"
+                                data-bs-target="#game_summary_list" type="button" role="tab">List
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="profile-tab" data-bs-toggle="tab"
+                                data-bs-target="#game_summary_grid" type="button" role="tab">Grid
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content mb-5">
+                    <div class="tab-pane fade show active" id="game_summary_list" role="tabpanel">
+                        <table class="table">
+                            <thead>
                             <tr>
                                 <th><!-- Image --></th>
                                 <th>Game</th>
@@ -353,11 +366,15 @@
                                 <th>Started</th>
                                 <th>Playtime</th>
                             </tr>
-                        </thead>
-                        <tbody id="stats_table">
+                            </thead>
+                            <tbody id="stats_table">
 
-                        </tbody>
-                    </table>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="tab-pane fade" id="game_summary_grid" role="tabpanel">
+                        <div id="stats_grid"></div>
+                    </div>
                 </div>
 
                 <h3>Milestones</h3>

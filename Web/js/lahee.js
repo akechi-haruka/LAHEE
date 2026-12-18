@@ -784,6 +784,7 @@ function lahee_create_stats(user) {
     var ach_counts = [0, 0, 0];
     var score_counts = [0, 0, 0];
     var table_str = "";
+    var grid_str = "";
 
     var longest_pt = {id: 0, v: 0};
     var shortest_pt = {id: 0, v: 9999999999999};
@@ -861,18 +862,23 @@ function lahee_create_stats(user) {
         total_time += playtime_ms;
 
         var status = "";
+        var status_icon = 0;
+        
         game_counts[1]++;
         if (user_achievement_arr.filter(a => completion_ids.includes(a.AchievementID) && a.Status > 0).length > 0) {
             status = "Beaten";
             game_counts[2]++;
+            status_icon = 1;
         }
         if (hardcore_achievements + softcore_achievements == total_achievements) {
             status = "Completed";
             game_counts[3]++;
+            status_icon = 2;
         }
         if (hardcore_achievements == total_achievements) {
             status = "Mastered";
             game_counts[4]++;
+            status_icon = 3;
         }
 
         ach_counts[0] += total_achievements;
@@ -903,7 +909,7 @@ function lahee_create_stats(user) {
 
             table_str += `
                 <tr>
-                    <td><img src="${lahee_check_and_fix_resource_url(game.ImageIconURL)}" height="64" /></td>
+                    <td><img src="${lahee_check_and_fix_resource_url(game.ImageIconURL)}" height="64" width="64" onclick="lahee_jump_to_game();" style="cursor: pointer;"/></td>
                     <td>${game.Title}</td>
                     <td class="text-center">
                         ${softcore_achievements + hardcore_achievements} / ${total_achievements}
@@ -924,6 +930,17 @@ function lahee_create_stats(user) {
                     <td>${ug.PlayTimeApprox.toStringWithHourConversion()}</td>
                 </tr>
             `;
+
+            grid_str += `
+                <img src="${lahee_check_and_fix_resource_url(game.ImageIconURL)}" 
+                class="game_status_${status_icon}"
+                height="64" width="64" 
+                onclick="lahee_jump_to_game(${game.ID});" 
+                loading="lazy" 
+                data-bs-html="true" 
+                data-bs-toggle="tooltip" 
+                data-bs-title="<b>${game.Title}</b><hr />${status}<br />Playtime: ${ug.PlayTimeApprox.toStringWithHourConversion()}" />
+            `;
         }
     }
 
@@ -941,6 +958,7 @@ function lahee_create_stats(user) {
     document.getElementById("total_score").innerText = score_counts.map(n => n.toLocaleString()).join(" / ");
     document.getElementById("total_started").innerText = first_play.toLocaleDateString();
     document.getElementById("stats_table").innerHTML = table_str;
+    document.getElementById("stats_grid").innerHTML = grid_str;
 
     lahee_stats_render_milestones(user);
     lahee_stats_render_meta_achievements(user);
@@ -1795,4 +1813,10 @@ function lahee_danger_export_all() {
     }
 
     window.open(LAHEE_URL + "?r=laheeachievementcodedump&gameid=" + game.ID, "_blank");
+}
+
+function lahee_jump_to_game(gid) {
+    document.getElementById('game_select').value = gid;
+    lahee_change_game();
+    lahee_set_page('page_achievements');
 }
