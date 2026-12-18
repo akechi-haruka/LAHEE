@@ -60,7 +60,6 @@ static class Network {
         AddRARoute("laheeflagimportant", Routes.LaheeFlagImportant);
         AddRARoute("laheetriggerfetch", Routes.LaheeTriggerFetch);
         AddRARoute("laheeachievementcode", Routes.LaheeGetAchievementCode);
-        AddRARoute("laheeachievementcodedump", Routes.LaheeGetAchievementCodeDump);
         AddRARoute("login", Routes.RALogin);
         AddRARoute("login2", Routes.RALogin);
         AddRARoute("gameid", Routes.RAGameId);
@@ -79,6 +78,10 @@ static class Network {
         AddRARoute("allprogress", Routes.RAAllProgress);
         AddRARoute("gameinfolist", Routes.RAGameInfoList);
         AddRARoute("laheeadmin", Routes.LaheeAdminCommand);
+        AddRARoute("laheeachievementcodedump", Routes.LaheeGetAchievementCodeDump);
+        AddRARoute("laheeeditdelete", Routes.LaheeEditDelete);
+        AddRARoute("laheeeditupdate", Routes.LaheeEditUpdate);
+        AddRARoute("laheeeditinfo", Routes.LaheeEditInfo);
 
         Log.Network.LogInformation("Starting webserver on {H}:{P}", server.Settings.Hostname, server.Settings.Port);
         server.Start();
@@ -1187,5 +1190,180 @@ static class Routes {
         }
 
         await ctx.Response.Send(sb.ToString());
+    }
+
+    internal static async Task LaheeEditDelete(HttpContextBase ctx) {
+        uint gameId = UInt32.Parse(ctx.Request.GetParameter("gameid"));
+        int achievementId = Int32.Parse(ctx.Request.GetParameter("aid"));
+        int groupIndex = Int32.Parse(ctx.Request.GetParameter("groupindex"));
+        int requirementIndex = Int32.Parse(ctx.Request.GetParameter("requirementindex"));
+
+        GameData game = StaticDataManager.FindGameDataById(gameId);
+        if (game == null) {
+            await ctx.Response.SendJson(new RAErrorResponse("Game ID is not registered!"));
+            return;
+        }
+
+        AchievementData ach = game.GetAchievementById(achievementId);
+        if (ach == null) {
+            await ctx.Response.SendJson(new RAErrorResponse("Achievement is not registered!"));
+            return;
+        }
+
+        SetData set = game.GetAchievementSetWith(ach.ID);
+        if (game.FileSource == null) {
+            await ctx.Response.SendJson(new RAErrorResponse("Achievements from legacy files or merged sets cannot be edited"));
+            return;
+        }
+
+        Trigger trigger;
+        try {
+            trigger = Trigger.Deserialize(ach.MemAddr);
+            if (trigger == null) {
+                throw new NullReferenceException("Trigger deserialization failed");
+            }
+        } catch (Exception e) {
+            Log.RCheevos.LogError(e.Message);
+            await ctx.Response.SendJson(new RAErrorResponse(e.Message));
+            return;
+        }
+
+        RequirementGroup group = trigger.Groups.ToArray()[groupIndex];
+        List<Requirement> list = group.Requirements.ToList();
+        list.RemoveAt(requirementIndex);
+        SetRequirements(group, list);
+
+        Log.Data.LogInformation("Overwriting achievement code for " + ach);
+        ach.MemAddr = trigger.Serialize(new SerializationContext());
+
+        StaticDataManager.SaveAchievementData(game);
+
+        await ctx.Response.SendJson(new RAAnyResponse() {
+            Success = true
+        });
+    }
+
+    internal static async Task LaheeEditUpdate(HttpContextBase ctx) {
+        uint gameId = UInt32.Parse(ctx.Request.GetParameter("gameid"));
+        int achievementId = Int32.Parse(ctx.Request.GetParameter("aid"));
+        int groupIndex = Int32.Parse(ctx.Request.GetParameter("groupindex"));
+        int requirementIndex = Int32.Parse(ctx.Request.GetParameter("requirementindex"));
+
+        int reqTrigger = Int32.Parse(ctx.Request.GetParameter("trigger"));
+        int reqLType = Int32.Parse(ctx.Request.GetParameter("ltype"));
+        int reqLSize = Int32.Parse(ctx.Request.GetParameter("lsize"));
+        uint reqLValue = UInt32.Parse(ctx.Request.GetParameter("lvalue"));
+        int reqOperator = Int32.Parse(ctx.Request.GetParameter("operator"));
+        int reqRType = Int32.Parse(ctx.Request.GetParameter("rtype"));
+        int reqRSize = Int32.Parse(ctx.Request.GetParameter("rsize"));
+        uint reqRValue = UInt32.Parse(ctx.Request.GetParameter("rvalue"));
+        uint reqHitCount = UInt32.Parse(ctx.Request.GetParameter("hitcount"));
+
+        GameData game = StaticDataManager.FindGameDataById(gameId);
+        if (game == null) {
+            await ctx.Response.SendJson(new RAErrorResponse("Game ID is not registered!"));
+            return;
+        }
+
+        AchievementData ach = game.GetAchievementById(achievementId);
+        if (ach == null) {
+            await ctx.Response.SendJson(new RAErrorResponse("Achievement is not registered!"));
+            return;
+        }
+
+        SetData set = game.GetAchievementSetWith(ach.ID);
+        if (game.FileSource == null) {
+            await ctx.Response.SendJson(new RAErrorResponse("Achievements from legacy files or merged sets cannot be edited"));
+            return;
+        }
+
+        Trigger trigger;
+        try {
+            trigger = Trigger.Deserialize(ach.MemAddr);
+            if (trigger == null) {
+                throw new NullReferenceException("Trigger deserialization failed");
+            }
+        } catch (Exception e) {
+            Log.RCheevos.LogError(e.Message);
+            await ctx.Response.SendJson(new RAErrorResponse(e.Message));
+            return;
+        }
+
+        RequirementGroup group = trigger.Groups.ToArray()[groupIndex];
+        List<Requirement> list = group.Requirements.ToList();
+
+        Requirement req;
+        if (requirementIndex > -1) {
+            req = list[requirementIndex];
+        } else {
+            req = new Requirement();
+            list.Add(req);
+        }
+
+        req.Type = (RequirementType)reqTrigger;
+        req.Operator = (RequirementOperator)reqOperator;
+        req.HitCount = reqHitCount;
+        req.Left = new Field() {
+            Type = (FieldType)reqLType,
+            Size = (FieldSize)reqLSize,
+            Value = reqLValue
+        };
+        req.Right = new Field() {
+            Type = (FieldType)reqRType,
+            Size = (FieldSize)reqRSize,
+            Value = reqRValue
+        };
+
+        SetRequirements(group, list);
+
+        Log.Data.LogInformation("Overwriting achievement code for " + ach);
+        ach.MemAddr = trigger.Serialize(new SerializationContext());
+
+        StaticDataManager.SaveAchievementData(game);
+
+        await ctx.Response.SendJson(new RAAnyResponse() {
+            Success = true
+        });
+    }
+
+    private static void SetRequirements(RequirementGroup group, List<Requirement> list) {
+        // sigh
+        group.GetType().GetProperty(nameof(group.Requirements)).SetValue(group, list);
+    }
+
+    internal static async Task LaheeEditInfo(HttpContextBase ctx) {
+        uint gameId = UInt32.Parse(ctx.Request.GetParameter("gameid"));
+        int achievementId = Int32.Parse(ctx.Request.GetParameter("aid"));
+
+        String name = ctx.Request.GetParameter("name");
+        String desc = ctx.Request.GetParameter("desc");
+        int points = Int32.Parse(ctx.Request.GetParameter("points"));
+
+        GameData game = StaticDataManager.FindGameDataById(gameId);
+        if (game == null) {
+            await ctx.Response.SendJson(new RAErrorResponse("Game ID is not registered!"));
+            return;
+        }
+
+        AchievementData ach = game.GetAchievementById(achievementId);
+        if (ach == null) {
+            await ctx.Response.SendJson(new RAErrorResponse("Achievement is not registered!"));
+            return;
+        }
+
+        if (game.FileSource == null) {
+            await ctx.Response.SendJson(new RAErrorResponse("Achievements from legacy files or merged sets cannot be edited"));
+            return;
+        }
+
+        ach.Title = name;
+        ach.Description = desc;
+        ach.Points = points;
+
+        StaticDataManager.SaveAchievementData(game);
+
+        await ctx.Response.SendJson(new RAAnyResponse() {
+            Success = true
+        });
     }
 }

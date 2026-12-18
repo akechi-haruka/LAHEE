@@ -197,6 +197,7 @@ static class StaticDataManager {
     private static void ParseSetAchievementJson(uint gameId, string content, string source) {
         Log.Data.LogDebug("Starting to process official data file for game ID {ID}", gameId);
         GameData game = JsonConvert.DeserializeObject<GameData>(content);
+        game.FileSource = source;
 
         RegisterOrMergeGame(gameId, game);
     }
@@ -475,5 +476,20 @@ static class StaticDataManager {
         }
 
         return list;
+    }
+
+    public static void SaveAchievementData(GameData game) {
+        if (game.FileSource == null) {
+            throw new ArgumentException("Cannot save game data from legacy source");
+        }
+
+        string backupPath = game.FileSource + ".bak";
+        if (!File.Exists(backupPath)) {
+            Log.Data.LogInformation("Creating backup file {f}", backupPath);
+            File.Copy(game.FileSource, backupPath);
+        }
+
+        Log.Data.LogInformation("Saving file {f}", game.FileSource);
+        File.WriteAllText(game.FileSource, JsonConvert.SerializeObject(game));
     }
 }

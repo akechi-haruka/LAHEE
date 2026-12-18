@@ -9,6 +9,7 @@
     <link href="css/bootstrap.min.css" rel="stylesheet">
     <link href="css/split.css" rel="stylesheet">
     <link href="css/lahee.css" rel="stylesheet">
+    <link href="css/icons/famfamfam-silk.min.css" rel="stylesheet">
     <link rel="icon" href="favicon.ico">
 
     <script src="js/3rdparty/color-modes.js"></script>
@@ -529,6 +530,55 @@
                     </table>
                 </div>
                 <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal"
+                            onclick="lahee_popup.hide();lahee_show_code_popup(true)">
+                        Edit
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="lahee_popup.hide();">
+                        Close (Esc)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="codeEditModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="codeModalEditTitle">Achievement Code</h5>
+                </div>
+                <div class="modal-body">
+                    <form id="ach_code_form">
+                        <input id="ach_code_edit_name" class="w-50"/>
+                        <input type="number" id="ach_code_edit_points" class="w-25"/>
+                        <textarea id="ach_code_edit_desc" class="w-100"></textarea>
+                        <button type="button" class="btn btn-primary" data-dismiss="modal"
+                                onclick="lahee_edit_update_info();">
+                            Save Title/Description
+                        </button>
+                        <hr/>
+                        <table class="table table-striped">
+                            <thead class="thead-light">
+                            <tr>
+                                <th>Flag</th>
+                                <th>Type</th>
+                                <th>Mem</th>
+                                <th>Cmp</th>
+                                <th>Type</th>
+                                <th>Mem/Val</th>
+                                <th><span class="hoverable_text"
+                                          title="0 means the requirement must be true at the time the achievement triggers.&#013;Any other value indicates the number of frames a requirement must be true before the achievement can trigger.">Hits</span>
+                                </th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody id="ach_code_edit_table">
+                            </tbody>
+                        </table>
+                    </form>
+                </div>
+                <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="lahee_popup.hide();">
                         Close (Esc)
                     </button>
@@ -624,6 +674,31 @@
             </div>
             <div class="toast-body">
                 Settings have been saved.
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3">
+        <div id="toast_first_edit" class="toast" role="alert">
+            <div class="toast-header">
+                <strong class="me-auto">Achievement Editor Notice</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body">
+                The Achievement Editor is not a replacement for RAIntegration. It can only do some basic tasks for quick
+                fixes (ex. removing a multiplayer mode restriction).
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3">
+        <div id="toast_edit_ok" class="toast" role="alert">
+            <div class="toast-header">
+                <strong class="me-auto">Achievement Editor</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body">
+                Changes saved.
             </div>
         </div>
     </div>

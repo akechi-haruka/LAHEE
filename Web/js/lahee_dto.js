@@ -740,9 +740,12 @@ class RAToolsRequirement {
         this.Right = new RAToolsField(data.Right);
     }
 
-    /** @returns {string} */
-    getTriggerTypeName() {
-        switch (this.Type) {
+    /**
+     * @param type {int}
+     * @returns {string}
+     */
+    static getTriggerTypeName(type) {
+        switch (type) {
             case 0:
                 return "";
             case 1:
@@ -776,13 +779,24 @@ class RAToolsRequirement {
             case 15:
                 return "Remember";
             default:
-                return "Unknown: " + this.Type;
+                return "Unknown: " + type;
         }
     }
 
-    /** @returns {string} */
-    getTriggerTypeDescription() {
-        switch (this.Type) {
+    static buildTriggerTypeSelectContent(current) {
+        var html = "";
+        for (var i = 0; i < 16; i++) {
+            html += `<option value="${i}" ${current == i ? "selected=\"selected\"" : ""}>${RAToolsRequirement.getTriggerTypeName(i)}</option>`;
+        }
+        return html;
+    }
+
+    /**
+     * @param type {int}
+     * @returns {string}
+     */
+    static getTriggerTypeDescription(type) {
+        switch (type) {
             case 0:
                 return "";
             case 1:
@@ -816,13 +830,16 @@ class RAToolsRequirement {
             case 15:
                 return "Meta-flag to capture the accumulator for further modification.";
             default:
-                return "Unknown: " + this.Type;
+                return "Unknown: " + type;
         }
     }
 
-    /** @returns {string} */
-    getOperatorText() {
-        switch (this.Operator) {
+    /**
+     * @param operator {int}
+     * @returns {string}
+     */
+    static getOperatorText(operator) {
+        switch (operator) {
             case 0:
                 return "";
             case 1:
@@ -852,8 +869,16 @@ class RAToolsRequirement {
             case 13:
                 return "%";
             default:
-                return "Unknown: " + this.Operator;
+                return "Unknown: " + operator;
         }
+    }
+
+    static buildOperatorSelectContent(current) {
+        var html = "";
+        for (var i = 0; i < 14; i++) {
+            html += `<option value="${i}" ${current == i ? "selected=\"selected\"" : ""}>${RAToolsRequirement.getOperatorText(i)}</option>`;
+        }
+        return html;
     }
 }
 
@@ -877,9 +902,12 @@ class RAToolsField {
         Object.assign(this, data);
     }
 
-    /** @returns {string} */
-    getFieldTypeName() {
-        switch (this.Type) {
+    /**
+     * @param type {int}
+     * @returns {string}
+     */
+    static getFieldTypeName(type) {
+        switch (type) {
             case 0:
                 return "";
             case 1:
@@ -899,13 +927,24 @@ class RAToolsField {
             case 8:
                 return "Recall";
             default:
-                return "Unknown: " + this.Type;
+                return "Unknown: " + type;
         }
     }
 
-    /** @returns {string} */
-    getFieldTypeDescription() {
-        switch (this.Type) {
+    static buildFieldTypeSelectContent(current) {
+        var html = "";
+        for (var i = 0; i < 9; i++) {
+            html += `<option value="${i}" ${current == i ? "selected=\"selected\"" : ""}>${RAToolsField.getFieldTypeName(i)}</option>`;
+        }
+        return html;
+    }
+
+    /**
+     * @param type {int}
+     * @returns {string}
+     */
+    static getFieldTypeDescription(type) {
+        switch (type) {
             case 0:
                 return "";
             case 1:
@@ -925,13 +964,16 @@ class RAToolsField {
             case 8:
                 return "The accumulator captured by a Remember condition.";
             default:
-                return "Unknown: " + this.Type;
+                return "Unknown: " + type;
         }
     }
 
-    /** @returns {string} */
-    getSizeName() {
-        switch (this.Size) {
+    /**
+     * @param size {int}
+     * @returns {string}
+     */
+    static getSizeName(size) {
+        switch (size) {
             case 0:
                 return "";
             case 1:
@@ -985,13 +1027,24 @@ class RAToolsField {
             case 25:
                 return "Array";
             default:
-                return "Unknown: " + this.Size;
+                return "Unknown: " + size;
         }
     }
 
-    /** @returns {string} */
-    getSizeDescription() {
-        switch (this.Size) {
+    static buildSizeSelectContent(current) {
+        var html = "";
+        for (var i = 0; i < 26; i++) {
+            html += `<option value="${i}" ${current == i ? "selected=\"selected\"" : ""}>${RAToolsField.getSizeName(i)}</option>`;
+        }
+        return html;
+    }
+
+    /**
+     * @param size {int}
+     * @returns {string}
+     */
+    static getSizeDescription(size) {
+        switch (size) {
             case 0:
                 return "";
             case 1:
@@ -1045,7 +1098,7 @@ class RAToolsField {
             case 25:
                 return "Virtual size indicating a value takes an arbitrary number of bytes";
             default:
-                return "Unknown: " + this.Size;
+                return "Unknown: " + size;
         }
     }
 

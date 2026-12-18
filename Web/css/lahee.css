@@ -186,3 +186,15 @@ table {
 .game_status_3 {
     border-color: gold !important;
 }
+
+.clickable_icon {
+    cursor: pointer;
+}
+
+#ach_code_edit_table input {
+    width: 150px;
+}
+
+#ach_code_edit_table .hitcount {
+    width: 50px;
+}

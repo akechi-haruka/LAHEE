@@ -7,6 +7,7 @@
 // ReSharper disable ClassNeverInstantiated.Global
 
 using LAHEE.Data.File;
+using Newtonsoft.Json;
 
 namespace LAHEE.Data;
 
@@ -24,6 +25,7 @@ public class GameData {
     public List<SetData> AchievementSets;
     public List<string> ROMHashes = new List<string>();
     public List<CodeNote> CodeNotes = new List<CodeNote>();
+    [JsonIgnore] public string FileSource;
 
     public GameData() {
     }
@@ -113,5 +115,9 @@ public class GameData {
 
     public string GetCodeNote(uint value) {
         return CodeNotes?.Where(cn => cn.Address == "0x" + value.ToString("x2")).Select(cn => cn.Note).FirstOrDefault((string)null);
+    }
+
+    public SetData GetAchievementSetWith(int achievementId) {
+        return AchievementSets.Where(set => set.Achievements.Any(a => a.ID == achievementId)).FirstOrDefault((SetData)null);
     }
 }

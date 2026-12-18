@@ -122,7 +122,7 @@ function lahee_init_done(res) {
             throw new Error(res.Error);
         }
         lahee_set_loading(2);
-        
+
         lahee_data = new LaheeInfoResponse(res);
 
         if (lahee_data.notifications?.length > 0) {
@@ -156,7 +156,7 @@ function lahee_init_done(res) {
 
         lahee_live_ticker_connect();
         lahee_set_loading(3);
-        
+
         setTimeout(function () {
             try {
                 lahee_set_loading(4);
@@ -863,7 +863,7 @@ function lahee_create_stats(user) {
 
         var status = "";
         var status_icon = 0;
-        
+
         game_counts[1]++;
         if (user_achievement_arr.filter(a => completion_ids.includes(a.AchievementID) && a.Status > 0).length > 0) {
             status = "Beaten";
@@ -1289,7 +1289,7 @@ function lahee_render_achievement(game, ug, a, ua, size) {
 
     var aid = ua?.AchievementID ?? a.ID ?? 0;
     var gid = game?.ID ?? 0;
-    
+
     var status = ua?.Status ?? LaheeUserAchievementStatus.Locked;
     var protect = lahee_should_spoiler_protect(a, game);
     var title = a?.Title.replaceAll("\"", "&quot;") ?? "Unknown Achievement";
@@ -1361,7 +1361,7 @@ function lahee_render_achievement_ex(aex) {
     return overlay;
 }
 
-function lahee_show_code_popup() {
+function lahee_show_code_popup(edit_mode) {
     var ach = lahee_current_achievement;
     var game = ach.getGameData();
     if (!ach || !game) {
@@ -1381,14 +1381,27 @@ function lahee_show_code_popup() {
         var result = new LaheeAchievementCodeResponse(ret);
         document.getElementById("download_ach_code_btn").disabled = false;
         if (result.Success) {
-            lahee_update_code_popup(game, ug, ach, ua, result.CodeNotes, result.TriggerGroups);
-            lahee_popup = new bootstrap.Modal(document.getElementById('codeModal'), {});
+            game.CodeNotes = result.CodeNotes;
+            if (edit_mode) {
+                if (localStorage.getItem("lahee_setting_first_time_edit") !== "true") {
+                    bootstrap.Toast.getOrCreateInstance(document.getElementById("toast_first_edit")).show();
+                    localStorage.setItem("lahee_setting_first_time_edit", "true");
+                }
+                lahee_update_edit_code_popup(game, ug, ach, ua, result.CodeNotes, result.TriggerGroups);
+                if (!document.getElementById("codeEditModal").classList.contains("show")) {
+                    lahee_popup = new bootstrap.Modal(document.getElementById('codeEditModal'), {});
+                }
+            } else {
+                lahee_update_code_popup(game, ug, ach, ua, result.CodeNotes, result.TriggerGroups);
+                lahee_popup = new bootstrap.Modal(document.getElementById('codeModal'), {});
+            }
             lahee_popup.show();
         } else {
             alert("Error occurred while loading data: " + result.Error);
         }
     }).catch(function (e) {
         document.getElementById("download_ach_code_btn").disabled = false;
+        console.log(e);
         alert("Error occurred while loading data: " + e);
     });
 }
@@ -1412,16 +1425,16 @@ function lahee_update_code_popup(game, ug, a, ua, code_notes, groups) {
         for (var req of group.Requirements) {
 
             html += `<tr>
-                <td><span class="hoverable_text" title="${req.getTriggerTypeDescription()}">${req.getTriggerTypeName()}</span></td>
+                <td><span class="hoverable_text" title="${RAToolsRequirement.getTriggerTypeDescription(req.Type)}">${RAToolsRequirement.getTriggerTypeName(req.Type)}</span></td>
                 <td>
-                    <span class="hoverable_text" title="${req.Left.getFieldTypeDescription()}">${req.Left.getFieldTypeName()}</span>
-                    <span class="hoverable_text" title="${req.Left.getSizeDescription()}">${req.Left.getSizeName()}</span>
+                    <span class="hoverable_text" title="${RAToolsField.getFieldTypeDescription(req.Left.Type)}">${RAToolsField.getFieldTypeName(req.Left.Type)}</span>
+                    <span class="hoverable_text" title="${RAToolsField.getSizeDescription(req.Left.Size)}">${RAToolsField.getSizeName(req.Left.Size)}</span>
                 </td>
                 <td>${lahee_trigger_render_value(code_notes, req.Left)}</td>
-                <td>${req.getOperatorText()}</td>
+                <td>${RAToolsRequirement.getOperatorText(req.Operator)}</td>
                 <td>
-                    <span class="hoverable_text" title="${req.Right.getFieldTypeDescription()}">${req.Right.getFieldTypeName()}</span>
-                    <span class="hoverable_text" title="${req.Right.getSizeDescription()}">${req.Right.getSizeName()}</span>
+                    <span class="hoverable_text" title="${RAToolsField.getFieldTypeDescription(req.Right.Type)}">${RAToolsField.getFieldTypeName(req.Right.Type)}</span>
+                    <span class="hoverable_text" title="${RAToolsField.getSizeDescription(req.Right.Size)}">${RAToolsField.getSizeName(req.Right.Size)}</span>
                 </td>
                 <td>${lahee_trigger_render_value(code_notes, req.Right)}</td>
                 <td>${req.HitCount}</td>
@@ -1463,6 +1476,10 @@ function lahee_trigger_render_value(code_notes, field) {
         addr = field.Float == 0 ? "0x" + val.toString(16) : null;
     }
 
+    return lahee_trigger_render_value_html(cn, val, addr, field.IsMemoryReference);
+}
+
+function lahee_trigger_render_value_html(cn, val, addr, is_ref) {
     if (cn) { // If we have code notes, cut down the text a bit for inline display
         var was_cut = false;
         var string_cutoff = cn.indexOf("\n"); // only show first line if multiline
@@ -1484,7 +1501,7 @@ function lahee_trigger_render_value(code_notes, field) {
         } else {
             return "<span class='hoverable_text' title='" + tcn + "'>" + val + "</span>";
         }
-    } else if (addr && !field.IsMemoryReference) {
+    } else if (addr && !is_ref) {
         return "<span class='hoverable_text' title='" + addr + "'>" + val + "</span>";
     } else {
         return val;
@@ -1604,7 +1621,7 @@ function lahee_settings_save() {
         lahee_set_page("page_loading");
         lahee_set_loading(0);
     }
-    
+
     localStorage.setItem("lahee_setting_ach_grouping", document.getElementById("lahee_setting_ach_grouping").checked);
     localStorage.setItem("lahee_setting_ach_no_margin", document.getElementById("lahee_setting_ach_no_margin").checked);
     localStorage.setItem("lahee_setting_spoiler_protect_type", document.getElementById("lahee_setting_spoiler_protect_type").value);
@@ -1819,4 +1836,166 @@ function lahee_jump_to_game(gid) {
     document.getElementById('game_select').value = gid;
     lahee_change_game();
     lahee_set_page('page_achievements');
+}
+
+/**
+ * @param game {LaheeGameData}
+ * @param ug {LaheeUserGameData}
+ * @param a {LaheeAchievementData}
+ * @param ua {LaheeUserAchievementData}
+ * @param code_notes {Array.<LaheeCodeNote>}
+ * @param groups {any}
+ */
+function lahee_update_edit_code_popup(game, ug, a, ua, code_notes, groups) {
+    var html = "";
+
+    for (var g = 0; g < groups.length; g++) {
+        var group = groups[g];
+        var ht = g == 0 ? "All the conditions in the core group must be true" : "When using Alt groups, for the achievement to trigger, all the conditions in the Core group MUST be true.&#013;And then all the conditions of ANY Alt group must be true.&#013;In other words, each Alt group uses OR logic.";
+        html += "<tr><td colspan='8' class='text-center fw-bold'><span class='hoverable_text' title='" + ht + "'>Group " + (g + 1) + " (" + (g == 0 ? "Core" : "Alt " + g) + ")</span></td></tr>";
+
+        for (var r = 0; r < group.Requirements.length; r++) {
+            var req = group.Requirements[r];
+
+            html += `<tr>
+                <td><select id="edit_${g}_${r}_trigger" onchange="this.setAttribute('title', RAToolsRequirement.getTriggerTypeDescription(Number(this.value)))">${RAToolsRequirement.buildTriggerTypeSelectContent(req.Type)}</select></td>
+                <td>
+                    <select id="edit_${g}_${r}_l_type" onchange="this.setAttribute('title', RAToolsField.getFieldTypeDescription(Number(this.value)))">${RAToolsField.buildFieldTypeSelectContent(req.Left.Type)}</select>
+                    <select id="edit_${g}_${r}_l_size" onchange="this.setAttribute('title', RAToolsField.getSizeDescription(Number(this.value)))">${RAToolsField.buildSizeSelectContent(req.Left.Size)}</select>
+                </td>
+                <td>
+                    <input id="edit_${g}_${r}_l_value" onchange="lahee_update_edit_code_value_info(this.id, Number(this.value));" type="number" value="${req.Left.IsFloat ? req.Left.Float : req.Left.Value}" min="0" /><br />
+                    <small id="edit_${g}_${r}_l_value_info"></small>
+                </td>
+                <td><select id="edit_${g}_${r}_operator" onchange="this.setAttribute('title', RAToolsRequirement.getOperatorText(Number(this.value)))">${RAToolsRequirement.buildOperatorSelectContent(req.Operator)}</select></td>
+                <td>
+                    <select id="edit_${g}_${r}_r_type" onchange="this.setAttribute('title', RAToolsField.getFieldTypeDescription(Number(this.value)))">${RAToolsField.buildFieldTypeSelectContent(req.Right.Type)}</select>
+                    <select id="edit_${g}_${r}_r_size" onchange="this.setAttribute('title', RAToolsField.getSizeDescription(Number(this.value)))">${RAToolsField.buildSizeSelectContent(req.Right.Size)}</select>
+                </td>
+                <td>
+                    <input id="edit_${g}_${r}_r_value" onchange="lahee_update_edit_code_value_info(this.id, Number(this.value));" type="number" value="${req.Left.IsFloat ? req.Right.Float : req.Right.Value}" min="0" /><br />
+                    <small id="edit_${g}_${r}_r_value_info"></small>
+                </td>
+                <td><input id="edit_${g}_${r}_hitcount" class="hitcount" type="number" value="${req.HitCount}" /></td>
+                <td>
+                    <div class="famfamfam-silk accept clickable_icon" onclick="lahee_edit_update_entry(${g}, ${r});"></div>
+                    <div class="famfamfam-silk delete clickable_icon" onclick="lahee_edit_delete_entry(${g}, ${r});"></div>
+                </td>
+            </tr>`;
+        }
+
+        html += `<tr class="new">
+            <td><select id="edit_${g}_-1_trigger" onchange="this.setAttribute('title', RAToolsRequirement.getTriggerTypeDescription(Number(this.value)))">${RAToolsRequirement.buildTriggerTypeSelectContent()}</select></td>
+            <td>
+                <select id="edit_${g}_-1_l_type" onchange="this.setAttribute('title', RAToolsField.getFieldTypeDescription(Number(this.value)))">${RAToolsField.buildFieldTypeSelectContent()}</select>
+                <select id="edit_${g}_-1_l_size" onchange="this.setAttribute('title', RAToolsField.getSizeDescription(Number(this.value)))">${RAToolsField.buildSizeSelectContent()}</select>
+            </td>
+            <td>
+                <input id="edit_${g}_-1_l_value" onchange="lahee_update_edit_code_value_info(this.id, Number(this.value));" type="number" value="0" min="0" /><br />
+                <small id="edit_${g}_-1_l_value_info"></small>
+            </td>
+            <td><select id="edit_${g}_-1_operator" onchange="this.setAttribute('title', RAToolsRequirement.getOperatorText(Number(this.value)))">${RAToolsRequirement.buildOperatorSelectContent()}</select></td>
+            <td>
+                <select id="edit_${g}_-1_r_type" onchange="this.setAttribute('title', RAToolsField.getFieldTypeDescription(Number(this.value)))">${RAToolsField.buildFieldTypeSelectContent()}</select>
+                <select id="edit_${g}_-1_r_size" onchange="this.setAttribute('title', RAToolsField.getSizeDescription(Number(this.value)))">${RAToolsField.buildSizeSelectContent()}</select>
+            </td>
+            <td>
+                <input id="edit_${g}_-1_r_value" onchange="lahee_update_edit_code_value_info(this.id, Number(this.value));" type="number" value="0" min="0" /><br />
+                <small id="edit_${g}_-1_r_value_info"></small>
+            </td>
+            <td><input id="edit_${g}_-1_hitcount" class="hitcount" type="number" value="0" /></td>
+            <td>
+                <div class="famfamfam-silk accept clickable_icon" onclick="lahee_edit_new_entry(${g});"></div>
+            </td>
+        </tr>`;
+
+    }
+
+    document.getElementById("codeModalEditTitle").innerHTML = lahee_render_achievement(game, ug, a, ua, 32) + " " + a.Title + ": Edit Achievement";
+    document.getElementById("ach_code_edit_name").value = a.Title;
+    document.getElementById("ach_code_edit_desc").value = a.Description;
+    document.getElementById("ach_code_edit_points").value = a.Points;
+    document.getElementById("ach_code_edit_table").innerHTML = html;
+
+    for (var select of document.querySelectorAll("#ach_code_edit_table select")) {
+        select.dispatchEvent(new Event("change"));
+    }
+    for (var input of document.querySelectorAll("#ach_code_edit_table input")) {
+        input.dispatchEvent(new Event("change"));
+    }
+}
+
+function lahee_update_edit_code_value_info(id, value) {
+    var game = lahee_current_game;
+    if (!game) {
+        return;
+    }
+
+    var cn = value > 0 ? lahee_find_code_note_text(game.CodeNotes, value) : null;
+
+    document.getElementById(id + "_info").innerHTML = lahee_trigger_render_value_html(cn, value, value, false) + " (0x" + Number(value).toString(16) + ")";
+}
+
+function lahee_edit_new_entry(g) {
+    lahee_edit_update_entry(g, -1);
+}
+
+function lahee_edit_update_entry(g, r) {
+    var trigger = document.getElementById("edit_" + g + "_" + r + "_trigger").value;
+    var ltype = document.getElementById("edit_" + g + "_" + r + "_l_type").value;
+    var lsize = document.getElementById("edit_" + g + "_" + r + "_l_size").value;
+    var lvalue = document.getElementById("edit_" + g + "_" + r + "_l_value").value;
+    var operator = document.getElementById("edit_" + g + "_" + r + "_operator").value;
+    var rtype = document.getElementById("edit_" + g + "_" + r + "_r_type").value;
+    var rsize = document.getElementById("edit_" + g + "_" + r + "_r_size").value;
+    var rvalue = document.getElementById("edit_" + g + "_" + r + "_r_value").value;
+    var hitcount = document.getElementById("edit_" + g + "_" + r + "_hitcount").value;
+
+    lahee_request("r=laheeeditupdate&gameid=" + lahee_current_game.ID + "&aid=" + lahee_current_achievement.ID + "&groupindex=" + g + "&requirementindex=" + r + "&trigger=" + trigger + "&ltype=" + ltype + "&lsize=" + lsize + "&lvalue=" + lvalue + "&operator=" + operator + "&rtype=" + rtype + "&rsize=" + rsize + "&rvalue=" + rvalue + "&hitcount=" + hitcount).then(function (ret) {
+        var result = new RAResponseBase(ret);
+        if (result.Success) {
+            bootstrap.Toast.getOrCreateInstance(document.getElementById("toast_edit_ok")).show();
+            lahee_show_code_popup(true);
+        } else {
+            alert("Error occurred while updating requirement: " + result.Error);
+        }
+    }).catch(function (e) {
+        console.error(e);
+        alert("Error occurred while updating requirement: " + e);
+    });
+}
+
+function lahee_edit_delete_entry(g, r) {
+    if (confirm("Are you sure that you want to delete a condition?")) {
+        lahee_request("r=laheeeditdelete&gameid=" + lahee_current_game.ID + "&aid=" + lahee_current_achievement.ID + "&groupindex=" + g + "&requirementindex=" + r).then(function (ret) {
+            var result = new RAResponseBase(ret);
+            if (result.Success) {
+                bootstrap.Toast.getOrCreateInstance(document.getElementById("toast_edit_ok")).show();
+                lahee_show_code_popup(true);
+            } else {
+                alert("Error occurred while deleting requirement: " + result.Error);
+            }
+        }).catch(function (e) {
+            console.error(e);
+            alert("Error occurred while deleting requirement: " + e);
+        });
+    }
+}
+
+function lahee_edit_update_info() {
+    var name = encodeURIComponent(document.getElementById("ach_code_edit_name").value);
+    var points = document.getElementById("ach_code_edit_points").value;
+    var desc = encodeURIComponent(document.getElementById("ach_code_edit_desc").value);
+
+    lahee_request("r=laheeeditinfo&gameid=" + lahee_current_game.ID + "&aid=" + lahee_current_achievement.ID + "&name=" + name + "&points=" + points + "&desc=" + desc).then(function (ret) {
+        var result = new RAResponseBase(ret);
+        if (result.Success) {
+            bootstrap.Toast.getOrCreateInstance(document.getElementById("toast_edit_ok")).show();
+        } else {
+            alert("Error occurred while updating achievement: " + result.Error);
+        }
+    }).catch(function (e) {
+        console.error(e);
+        alert("Error occurred while updating achievement: " + e);
+    });
 }

@@ -203,3 +203,4 @@ To not have your changes overwritten on updates, you can create a copy of `appse
 
 * `achievement.mp3` by Kastenfrosch -- https://freesound.org/s/162482/ -- License: Creative Commons 0
 * `blank-sound.ogg` by JJ_OM -- https://freesound.org/s/540121/ -- License: Creative Commons 0
+* `famfamfam-silk.png` by famfamfam -- https://web-wp.archive.org/web/20140920190736/http://www.famfamfam.com/lab/icons/silk/ -- License: Attribution 2.5 Generic
