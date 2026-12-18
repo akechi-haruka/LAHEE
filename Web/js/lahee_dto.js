@@ -19,7 +19,9 @@ const LaheeSpoilerHideType = Object.freeze({
     WinCondition: 0,
     Progression: 1,
     AllButMissables: 2,
-    All: 3
+    All: 3,
+    AllUntilWinCondition: 4,
+    AllUntilWinConditionExceptMissable: 5
 });
 
 const LaheeAchievementHideFlags = Object.freeze({
@@ -130,6 +132,14 @@ class LaheeGameData {
      */
     getAchievementById(id) {
         return this.getAllAchievements().find(a => a.ID == id);
+    }
+
+
+    /**
+     * @type {?LaheeAchievementData}
+     */
+    getWinCondition() {
+        return this.getAllAchievements().find(a => a.Type == LaheeAchievementType.win_condition);
     }
 
     /** @type {Array.<LaheeAchievementData>} */

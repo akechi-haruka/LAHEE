@@ -1722,7 +1722,7 @@ function lahee_show_notes_popup() {
  * @returns {LaheeAchievementHideFlags}
  */
 function lahee_should_spoiler_protect(ach, game) {
-    if (!ach) {
+    if (!ach || !game) {
         return LaheeAchievementHideFlags.None;
     }
 
@@ -1742,6 +1742,19 @@ function lahee_should_spoiler_protect(ach, game) {
         hide = ach.Type != LaheeAchievementType.missable;
     } else if (userAType == LaheeSpoilerHideType.All) {
         hide = true;
+    } else if (userAType == LaheeSpoilerHideType.AllUntilWinCondition) {
+        var wach = game.getWinCondition();
+        if (wach) {
+            var all = game.getAllAchievements();
+            hide = all.indexOf(ach) <= all.indexOf(wach);
+        }
+    } else if (userAType == LaheeSpoilerHideType.AllUntilWinConditionExceptMissable) {
+        var wach = game.getWinCondition();
+        if (wach) {
+            var all = game.getAllAchievements();
+            hide = all.indexOf(ach) <= all.indexOf(wach);
+        }
+        hide = hide && ach.Type != LaheeAchievementType.missable;
     }
 
     return hide ? userType : LaheeAchievementHideFlags.None;
