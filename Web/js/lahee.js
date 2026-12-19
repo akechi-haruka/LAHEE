@@ -1703,11 +1703,8 @@ function lahee_check_and_fix_resource_url(url) {
     if (!url) {
         return url;
     }
-    var target = !url.includes(":") ? window.location.host : window.location.hostname;
-    return url
-        .replace("localhost", target)
-        .replace("media.retroachievements.org", target)
-        .replace("retroachievements.org", target);
+    var p = url.split("/");
+    return "/Badge/" + p[p.length - 1];
 }
 
 function lahee_show_notes_popup() {
