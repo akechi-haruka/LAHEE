@@ -17,6 +17,7 @@ var lahee_popup_2;
 /** @type {Array.<Tooltip>} */
 var tooltipList;
 var lahee_edit_code_note_list = [];
+var lahee_current_page;
 
 function lahee_set_loading(n) {
     document.getElementById("loading_progress").value = n;
@@ -111,6 +112,7 @@ function lahee_set_page(page) {
     for (var c of document.getElementsByClassName(page + "_controls")) {
         c.style.display = "block";
     }
+    lahee_current_page = page;
 }
 
 /**
@@ -237,7 +239,7 @@ function lahee_change_game() {
     lahee_records_build_select(user, game);
     lahee_records_change_selected();
     lahee_update_game_status();
-    if (prev_user_id != user.ID) {
+    if (prev_user_id != user.ID || lahee_current_page == "page_stats") {
         console.log("User changed (or first load), updating stats");
         lahee_create_stats(user);
     }
@@ -797,7 +799,22 @@ function lahee_create_stats(user) {
 
     game_counts[0] = lahee_data.games.length;
 
-    for (var ug of user.getAllGameData()) {
+    var game_data_list = user.getAllGameData();
+
+    var sort = document.getElementById("stats_sort_select").value;
+    game_data_list.sort(function (a, b) {
+        if (sort == 1) { // completion%
+            return (b.getAllAchievements().length / b.getGameData().getAllAchievements().length) - (a.getAllAchievements().length / a.getGameData().getAllAchievements().length);
+        } else if (sort == 2) { // points%
+            return (b.getAllAchievements().reduce((sum, ach) => sum + ach.getAchievementData()?.Points ?? 0, 0) / b.getGameData().getAllAchievements().reduce((sum, ach) => sum + ach.Points ?? 0, 0)) - (a.getAllAchievements().reduce((sum, ach) => sum + ach.getAchievementData()?.Points ?? 0, 0) / a.getGameData().getAllAchievements().reduce((sum, ach) => sum + ach.Points ?? 0, 0));
+        } else if (sort == 3) { // points maximum
+            return b.getAllAchievements().reduce((sum, ach) => sum + ach.getAchievementData()?.Points ?? 0, 0) - (a.getAllAchievements().reduce((sum, ach) => sum + ach.getAchievementData()?.Points ?? 0, 0));
+        } else if (sort == 4) { // playtime
+            return b.PlayTimeApprox - a.PlayTimeApprox;
+        }
+    });
+
+    for (var ug of game_data_list) {
         var game = ug.getGameData();
         console.log("Checking: " + game?.Title + "(" + ug.GameID + ")");
         var user_achievement_arr = ug.getAllAchievements();
