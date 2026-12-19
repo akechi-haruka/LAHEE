@@ -168,7 +168,7 @@ table {
 }
 
 #stats_grid img {
-    border: 2px solid transparent;
+    border: 4px solid transparent;
     cursor: pointer;
 }
 
