@@ -10,7 +10,7 @@ Licensed under the SSPL.
 
 ## What???
 
-This allows local/offline/modded progression of RetroAchievements.
+This allows local/offline/modded progression of RetroAchievements. Originally created to play the achievement set for Final Fantasy Crystal Chronicles (GC) in multiplayer ... for some reason.
 
 ### Screenshots
 
@@ -21,23 +21,24 @@ This allows local/offline/modded progression of RetroAchievements.
 
 ### Features
 
-* Obtain achievements fully offline without an internet connection.
-* Add or modify achievements and presence text.
+* Unlock achievements made by modders from RetroAchievements fully offline, without an account or internet connection.
+* Create or modify achievements as you like and play with your own rules.
     * Example: remove the single player restriction
       from [Final Fantasy Crystal Chronicles achievements](https://retroachievements.org/game/3885).
-* Merge sub-sets to one set (to play multiple challenges at once, regardless if they're Extra sets or not)
-* Add custom ROM hashes (to use graphic patches, undubs, mods, etc.)
+* Merge sub-sets to one set (play multiple challenges at once, regardless if they're Extra sets or not)
+* Add custom ROM "hashes" (versions) to use graphic patches, undubs, mods, etc. and make your own rules or challenges.
+    * NOTE: There is a technical reason for this _sometimes_, but read the RetroAchievements wiki for more details.
 * Fetch achievement data and previous online progression from your real RetroAchievements account.
-* Playtime tracking (approximate) and stats.
+* Private stats and playtime tracking (approximate).
 * Switch between multiple accounts and/or multiple progressions in the same game.
 * Track progression for unofficial and local achievements.
-* Automatic replays (requires OBS) or screenshots when achievements are obtained.
+* Automatic replays (requires OBS) and/or screenshots when achievements are obtained.
 * View achievement code with explanations and code notes.
-* Freely share your modified achievement data .json files to anyone.
+* Freely share your modified achievement data .json files with anyone.
 
 ### What LAHEE doesn't do
 
-* LAHEE does NOT send achievements you've made on LAHEE to the real RetroAchievement site.
+* LAHEE does NOT send achievements you've made on LAHEE to the real RetroAchievements site.
 * LAHEE does NOT have rules you need to be aware of.
 * LAHEE does NOT require you to talk to anyone to create or edit achievements.
 * LAHEE does NOT broadcast your activity to the world.
