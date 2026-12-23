@@ -10,7 +10,9 @@ Licensed under the SSPL.
 
 ## What???
 
-This allows local/offline/modded progression of RetroAchievements. Originally created to play the achievement set for Final Fantasy Crystal Chronicles (GC) in multiplayer ... for some reason.
+This allows local/offline/modded progression of RetroAchievements. 
+
+Originally created to play the achievement set for Final Fantasy Crystal Chronicles (GC) in multiplayer ... for some reason.
 
 ### Screenshots
 
